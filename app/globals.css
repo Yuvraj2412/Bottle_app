@@ -1,0 +1,703 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════
+   Bottle — Papercut / Craft Design System
+   ═══════════════════════════════════════════════ */
+
+/* ── Tailwind theme tokens ──────────────────── */
+@theme inline {
+  /* Paper & Craft Palette */
+  --color-kraft-light: #F5E6D0;
+  --color-kraft-mid: #E8D5B8;
+  --color-kraft-dark: #C4A67A;
+  --color-kraft-deep: #A67B52;
+  --color-paper-white: #FDF8F0;
+  --color-paper-cream: #F9F0E3;
+
+  /* Ocean & Sea */
+  --color-sea-teal: #3A8F85;
+  --color-sea-deep: #2C6E68;
+  --color-sea-dark: #1A4A46;
+  --color-sea-foam: #7BC8C0;
+
+  /* Greens */
+  --color-forest: #3E7545;
+  --color-moss: #2D5A27;
+  --color-leaf: #5A9E48;
+
+  /* Sky */
+  --color-sky-blue: #87CEEB;
+  --color-sky-light: #B8D8E8;
+  --color-sky-pale: #E8F1F8;
+
+  /* Warm accents */
+  --color-sunset-amber: #D4956A;
+  --color-terracotta: #C4654A;
+  --color-sand: #E8C9A0;
+
+  /* Text */
+  --color-text-dark: #3A2A1A;
+  --color-text-mid: #6B5440;
+  --color-text-light: #8B7560;
+  --color-text-cream: #F5E6D0;
+
+  /* Fonts */
+  --font-heading: var(--font-fredoka);
+  --font-body: var(--font-nunito);
+}
+
+/* ── Base ────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper-cream);
+  color: var(--color-text-dark);
+  font-family: var(--font-body), 'Nunito', system-ui, -apple-system, sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading), 'Fredoka', system-ui, sans-serif;
+}
+
+/* ── Stopmotion Keyframe animations ─────────────────────── */
+@keyframes gentle-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-2px) rotate(-1deg); }
+  50%      { transform: translateY(-5px) rotate(1deg); }
+  75%      { transform: translateY(-2px) rotate(0deg); }
+}
+
+@keyframes paper-flutter {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-2deg); }
+  75%      { transform: rotate(2deg); }
+}
+
+@keyframes cloud-drift {
+  0%   { transform: translateX(-100%) translateY(0); }
+  25%  { transform: translateX(calc(-50%)) translateY(-2px); }
+  50%  { transform: translateX(calc(0%)) translateY(1px); }
+  75%  { transform: translateX(calc(50vw)) translateY(-1px); }
+  100% { transform: translateX(calc(100vw + 100%)) translateY(0); }
+}
+
+@keyframes bird-fly {
+  0%   { transform: translateX(-50px) translateY(0); }
+  15%  { transform: translateX(calc(15vw - 50px)) translateY(-8px); }
+  30%  { transform: translateX(calc(30vw - 50px)) translateY(0); }
+  45%  { transform: translateX(calc(45vw - 50px)) translateY(-12px); }
+  60%  { transform: translateX(calc(60vw - 50px)) translateY(-2px); }
+  75%  { transform: translateX(calc(75vw - 50px)) translateY(-14px); }
+  85%  { transform: translateX(calc(85vw - 50px)) translateY(-4px); }
+  100% { transform: translateX(calc(100vw + 50px)) translateY(0); }
+}
+
+@keyframes bird-wings {
+  0%, 100% { d: path("M 0 4 Q 4 0 8 4 Q 12 0 16 4"); }
+  50%      { d: path("M 0 6 Q 4 10 8 6 Q 12 10 16 6"); }
+}
+
+@keyframes wave-drift {
+  0%   { transform: translateX(0) translateY(0); }
+  25%  { transform: translateX(-12.5%) translateY(1px); }
+  50%  { transform: translateX(-25%) translateY(-1px); }
+  75%  { transform: translateX(-37.5%) translateY(1px); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes ocean-drift {
+  0%   { transform: translateX(-20vw) translateY(0) rotate(0deg); }
+  25%  { transform: translateX(10vw) translateY(-4px) rotate(-1deg); }
+  50%  { transform: translateX(40vw) translateY(0) rotate(0deg); }
+  75%  { transform: translateX(70vw) translateY(-3px) rotate(1deg); }
+  100% { transform: translateX(110vw) translateY(0) rotate(0deg); }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drift-in {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) rotate(-2deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ship-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-3px) rotate(-1deg); }
+  50%      { transform: translateY(0) rotate(0deg); }
+  75%      { transform: translateY(-2px) rotate(1deg); }
+}
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 1; }
+}
+
+@keyframes sea-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ── Animation utility classes ───────────────── */
+.animate-drift-in {
+  animation: drift-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-bob {
+  /* Stopmotion stepping: 8 frames for a 2s loop */
+  animation: gentle-bob 2s steps(8, end) infinite;
+}
+
+.animate-fade-up {
+  /* Keep UI fade smooth, only make scene objects stopmotion */
+  animation: fade-up 0.5s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.4s ease-out forwards;
+}
+
+.animate-splash {
+  animation: splash 0.5s ease-in-out;
+}
+
+/* staggered children */
+.stagger > * {
+  opacity: 0;
+  animation: fade-up 0.4s ease-out forwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger > *:nth-child(6) { animation-delay: 0.3s; }
+
+/* ── Paper card ─────────────────────────────── */
+.paper-card {
+  background: var(--color-paper-white);
+  border-radius: 16px;
+  border: 2px solid var(--color-kraft-mid);
+  box-shadow:
+    0 2px 0 var(--color-kraft-mid),
+    0 4px 0 var(--color-kraft-dark),
+    0 8px 20px rgba(58, 42, 26, 0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.paper-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 0 var(--color-kraft-mid),
+    0 6px 0 var(--color-kraft-dark),
+    0 12px 28px rgba(58, 42, 26, 0.16);
+}
+
+/* Dark variant for overlays on scene */
+.paper-card-dark {
+  background: var(--color-kraft-light);
+  border-radius: 16px;
+  border: 2px solid var(--color-kraft-dark);
+  box-shadow:
+    0 2px 0 var(--color-kraft-dark),
+    0 4px 0 rgba(122, 90, 58, 0.4),
+    0 8px 20px rgba(58, 42, 26, 0.2);
+}
+
+/* Kraft (brown) variant for nav/headers */
+.paper-card-kraft {
+  background: var(--color-kraft-deep);
+  border-radius: 14px;
+  border: 2px solid rgba(90, 60, 30, 0.3);
+  box-shadow:
+    0 2px 0 rgba(90, 60, 30, 0.3),
+    0 4px 8px rgba(58, 42, 26, 0.15);
+  color: var(--color-text-cream);
+}
+
+/* ── Form elements ───────────────────────────── */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+textarea,
+select {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--color-paper-cream);
+  border: 2px solid var(--color-kraft-mid);
+  border-radius: 12px;
+  color: var(--color-text-dark);
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-sea-teal);
+  box-shadow: 0 0 0 3px rgba(58, 143, 133, 0.15);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-light);
+}
+
+select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B5440' d='M6 8.5L1 3.5h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+/* ── Buttons ─────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 24px;
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-sea-teal);
+  color: var(--color-paper-white);
+  border: 2px solid var(--color-sea-deep);
+  box-shadow: 0 3px 0 var(--color-sea-deep), 0 6px 12px rgba(44, 110, 104, 0.2);
+}
+
+.btn-primary:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--color-sea-deep), 0 10px 20px rgba(44, 110, 104, 0.25);
+}
+
+.btn-primary:not(:disabled):active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--color-sea-deep);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-mid);
+  border: 2px solid var(--color-kraft-mid);
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--color-text-dark);
+  border-color: var(--color-kraft-dark);
+  background: rgba(232, 213, 184, 0.3);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--color-terracotta);
+  border: 2px solid rgba(196, 101, 74, 0.3);
+}
+
+.btn-danger:not(:disabled):hover {
+  background: rgba(196, 101, 74, 0.08);
+  border-color: rgba(196, 101, 74, 0.5);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  border-radius: 20px;
+}
+
+.btn-icon {
+  padding: 8px;
+  border-radius: 12px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-mid);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-icon:hover {
+  color: var(--color-text-dark);
+  background: rgba(232, 213, 184, 0.4);
+}
+
+/* Paper-styled button (craft feel) */
+.paper-button {
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 10px 20px;
+  background: var(--color-paper-white);
+  border: 2px solid var(--color-kraft-dark);
+  border-radius: 24px;
+  color: var(--color-text-dark);
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--color-kraft-dark), 0 4px 8px rgba(58, 42, 26, 0.1);
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.paper-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 var(--color-kraft-dark), 0 8px 16px rgba(58, 42, 26, 0.14);
+}
+
+.paper-button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--color-kraft-dark);
+}
+
+.paper-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.paper-button.active {
+  background: var(--color-forest);
+  color: var(--color-paper-white);
+  border-color: var(--color-moss);
+  box-shadow: 0 2px 0 var(--color-moss), 0 4px 8px rgba(45, 90, 39, 0.15);
+}
+
+/* ── Tag badge ───────────────────────────────── */
+.tag-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(62, 117, 69, 0.12);
+  color: var(--color-forest);
+  border: 2px solid rgba(62, 117, 69, 0.25);
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+}
+
+/* ── Reaction chips ──────────────────────────── */
+.reaction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-size: 0.88rem;
+  background: var(--color-paper-cream);
+  border: 2px solid var(--color-kraft-mid);
+  color: var(--color-text-mid);
+  cursor: pointer;
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 0 var(--color-kraft-mid);
+}
+
+.reaction-chip:hover {
+  border-color: var(--color-sea-teal);
+  background: rgba(58, 143, 133, 0.06);
+  color: var(--color-text-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--color-kraft-mid);
+}
+
+.reaction-chip.active {
+  background: rgba(58, 143, 133, 0.12);
+  border-color: var(--color-sea-teal);
+  color: var(--color-sea-deep);
+  font-weight: 600;
+}
+
+.reaction-chip:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.reaction-chip:disabled:hover {
+  border-color: var(--color-kraft-mid);
+  background: var(--color-paper-cream);
+  transform: none;
+  box-shadow: 0 2px 0 var(--color-kraft-mid);
+}
+
+/* ── Tab buttons ─────────────────────────────── */
+.tab-btn {
+  padding: 10px 20px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-mid);
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.25s ease;
+}
+
+.tab-btn:hover {
+  color: var(--color-text-dark);
+}
+
+.tab-btn.active {
+  color: var(--color-sea-teal);
+  border-bottom-color: var(--color-sea-teal);
+}
+
+/* ── Utility ─────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-forest), var(--color-sea-teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.divider {
+  border: none;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-kraft-mid),
+    transparent
+  );
+  margin: 24px 0;
+}
+
+/* ── Scrollbar ───────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-kraft-dark);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-kraft-deep);
+}
+
+/* ── Island Scene ─────────────────────────────── */
+.island-scene {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+}
+
+.island-scene img {
+  -webkit-user-drag: none;
+}
+
+/* Scene toast notification */
+.scene-toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 18;
+  padding: 16px 28px;
+  background: var(--color-paper-white);
+  border: 2px solid var(--color-kraft-dark);
+  border-radius: 16px;
+  color: var(--color-text-dark);
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  max-width: 360px;
+  animation: fade-up 0.4s ease-out forwards;
+  pointer-events: none;
+  box-shadow:
+    0 2px 0 var(--color-kraft-dark),
+    0 4px 0 rgba(122, 90, 58, 0.3),
+    0 8px 20px rgba(58, 42, 26, 0.15);
+}
+
+/* ── Legacy class aliases for compat ────────── */
+/* These map old class names to new styles during transition */
+.glass-card {
+  background: var(--color-paper-white);
+  border-radius: 16px;
+  border: 2px solid var(--color-kraft-mid);
+  box-shadow:
+    0 2px 0 var(--color-kraft-mid),
+    0 4px 0 var(--color-kraft-dark),
+    0 8px 20px rgba(58, 42, 26, 0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 0 var(--color-kraft-mid),
+    0 6px 0 var(--color-kraft-dark),
+    0 12px 28px rgba(58, 42, 26, 0.16);
+}
+
+.retro-panel {
+  background: var(--color-paper-white);
+  border: 2px solid var(--color-kraft-mid);
+  border-radius: 16px;
+  color: var(--color-text-dark);
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+  box-shadow:
+    0 2px 0 var(--color-kraft-mid),
+    0 4px 0 var(--color-kraft-dark),
+    0 8px 20px rgba(58, 42, 26, 0.12);
+}
+
+.retro-button {
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 10px 20px;
+  background: var(--color-paper-white);
+  border: 2px solid var(--color-kraft-dark);
+  border-radius: 24px;
+  color: var(--color-text-dark);
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--color-kraft-dark), 0 4px 8px rgba(58, 42, 26, 0.1);
+  transition: all 0.2s ease;
+  text-transform: none;
+}
+
+.retro-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 var(--color-kraft-dark), 0 8px 16px rgba(58, 42, 26, 0.14);
+  background: var(--color-forest);
+  color: var(--color-paper-white);
+  border-color: var(--color-moss);
+}
+
+.retro-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.retro-input {
+  background: var(--color-paper-cream);
+  color: var(--color-text-dark);
+  border: 2px solid var(--color-kraft-mid);
+  border-radius: 12px;
+  font-family: var(--font-body), 'Nunito', sans-serif;
+  padding: 12px;
+}
+.retro-input:focus {
+  outline: none;
+  border-color: var(--color-sea-teal);
+  box-shadow: 0 0 0 3px rgba(58, 143, 133, 0.15);
+}
+
+.pixel-font {
+  font-family: var(--font-heading), 'Fredoka', sans-serif;
+  font-weight: 600;
+}
+
+/* ── Glow pulse (papercut version — gentle shadow pulse) ── */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 3px 0 var(--color-sea-deep), 0 6px 12px rgba(58, 143, 133, 0.2);
+  }
+  50% {
+    box-shadow: 0 3px 0 var(--color-sea-deep), 0 8px 20px rgba(58, 143, 133, 0.3);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2.5s ease-in-out infinite;
+}
+
+/* ── Interactive Floating Bottle Hover Effects ── */
+.bottle-hover-target:hover {
+  transform: translateY(-5px) scale(1.1) !important;
+  filter: drop-shadow(0 0 12px rgba(123, 200, 192, 0.95)) drop-shadow(0 4px 8px rgba(0,0,0,0.4)) !important;
+}
+
+@keyframes bottle-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33%      { transform: translateY(-5px) rotate(-3deg); }
+  66%      { transform: translateY(2px) rotate(2deg); }
+}
+
