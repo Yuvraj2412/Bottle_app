@@ -137,7 +137,7 @@ function SailingShip({ top, size, delay, duration }: {
       position: 'absolute',
       left: '7.5%',
       top,
-      animation: 'ship-bob 4.5s ease-in-out infinite',
+      animation: `ship-bob ${duration}s ease-in-out ${delay}s infinite`,
       pointerEvents: 'none',
       filter: 'drop-shadow(3px 6px 8px rgba(0,0,0,0.55))',
       opacity: 0.95,

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { supabase } from '../../lib/supabaseClient'
 import type { User } from '@supabase/supabase-js'
 
@@ -94,13 +95,13 @@ export default function LoginPage() {
             {user.email}
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-            <a
+            <Link
               href="/"
               className="btn btn-primary"
               style={{ textDecoration: 'none' }}
             >
               🌊 Enter the sea →
-            </a>
+            </Link>
             <button
               onClick={handleLogout}
               className="paper-button"

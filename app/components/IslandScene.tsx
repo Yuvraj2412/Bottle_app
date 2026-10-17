@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import Link from 'next/link'
 import type { SceneState } from './FishermanLayer'
 import SkyLayer, { useSkyTheme } from './SkySystem'
 import SeaLayer from './SeaLayer'
@@ -68,6 +69,9 @@ type IslandSceneProps = {
   ageVerifyStatus: string
   // Reset
   onReset: () => void
+  // Auth / Mod
+  isModerator?: boolean
+  onLogout?: () => void
 }
 
 export default function IslandScene(props: IslandSceneProps) {
@@ -94,10 +98,15 @@ export default function IslandScene(props: IslandSceneProps) {
   // When bottle arrives → reeling animation → caught
   useEffect(() => {
     if (props.currentBottle && sceneState === 'waiting') {
-      setSceneState('reeling')
+      const reelTimer = setTimeout(() => {
+        setSceneState('reeling')
+      }, 0)
       stateTimerRef.current = setTimeout(() => {
         setSceneState('caught')
       }, 1200)
+      return () => {
+        clearTimeout(reelTimer)
+      }
     }
   }, [props.currentBottle, sceneState])
 
@@ -223,7 +232,7 @@ export default function IslandScene(props: IslandSceneProps) {
         display: 'flex',
         gap: '10px',
       }}>
-        <a href="/my-bottles" className="paper-button" style={{
+        <Link href="/my-bottles" className="paper-button" style={{
           textDecoration: 'none',
           fontSize: '0.78rem',
           padding: '8px 16px',
@@ -232,8 +241,8 @@ export default function IslandScene(props: IslandSceneProps) {
           boxShadow: '0 3px 0 #C4A67A, 0 6px 12px rgba(10, 18, 28, 0.2)',
         }}>
           🍾 My Bottles
-        </a>
-        <a href="/dms" className="paper-button" style={{
+        </Link>
+        <Link href="/dms" className="paper-button" style={{
           textDecoration: 'none',
           fontSize: '0.78rem',
           padding: '8px 16px',
@@ -242,7 +251,35 @@ export default function IslandScene(props: IslandSceneProps) {
           boxShadow: '0 3px 0 #C4A67A, 0 6px 12px rgba(10, 18, 28, 0.2)',
         }}>
           💬 Messages
-        </a>
+        </Link>
+        {props.isModerator && (
+          <Link href="/moderation" className="paper-button" style={{
+            textDecoration: 'none',
+            fontSize: '0.78rem',
+            padding: '8px 16px',
+            background: '#FDF8F0',
+            borderColor: '#C4A67A',
+            boxShadow: '0 3px 0 #C4A67A, 0 6px 12px rgba(10, 18, 28, 0.2)',
+          }}>
+            🛡️ Mod
+          </Link>
+        )}
+        {props.onLogout && (
+          <button
+            onClick={props.onLogout}
+            className="paper-button"
+            style={{
+              fontSize: '0.78rem',
+              padding: '8px 16px',
+              background: '#FDF8F0',
+              borderColor: '#C4A67A',
+              boxShadow: '0 3px 0 #C4A67A, 0 6px 12px rgba(10, 18, 28, 0.2)',
+              cursor: 'pointer',
+            }}
+          >
+            Log out
+          </button>
+        )}
       </div>
 
       {/* Bottom-Left Compass Button ("N") */}

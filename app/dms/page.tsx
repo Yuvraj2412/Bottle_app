@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabaseClient'
 import NavBar from '../components/NavBar'
@@ -104,9 +105,9 @@ export default function InboxPage() {
           <p style={{ margin: '0 0 16px', color: '#6B5440', fontFamily: '"Fredoka", sans-serif', fontWeight: 600 }}>
             You need to be logged in to see your messages.
           </p>
-          <a href="/login" className="btn btn-primary" style={{ textDecoration: 'none' }}>
+          <Link href="/login" className="btn btn-primary" style={{ textDecoration: 'none' }}>
             Log in →
-          </a>
+          </Link>
         </div>
       </div>
     )

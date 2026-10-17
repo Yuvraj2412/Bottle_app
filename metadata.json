@@ -1,0 +1,6 @@
+{
+  "name": "Bottle",
+  "description": "An anonymous message-in-a-bottle platform to catch and set stories free.",
+  "permissions": [],
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

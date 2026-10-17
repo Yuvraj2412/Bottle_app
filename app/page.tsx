@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabaseClient'
 import IslandScene from './components/IslandScene'
@@ -302,13 +303,13 @@ export default function HomePage() {
             catch a story, set it free
           </p>
           <div className="animate-fade-up" style={{ animationDelay: '0.2s' }}>
-            <a
+            <Link
               href="/login"
               className="btn btn-primary"
               style={{ textDecoration: 'none', fontSize: '1.05rem', padding: '16px 40px' }}
             >
               🌊 Enter the sea →
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -357,6 +358,8 @@ export default function HomePage() {
       onVerifyAge={handleVerifyAge}
       ageVerifyStatus={ageVerifyStatus}
       onReset={handleReset}
+      isModerator={isModerator}
+      onLogout={handleLogout}
     />
   )
 }
