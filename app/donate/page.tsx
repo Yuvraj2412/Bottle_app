@@ -132,7 +132,18 @@ export default function DonatePage() {
           Contributions toward either fund are voluntary gifts to support independent art and
           community platform hosting (unless explicitly stated otherwise, donations are not
           tax-deductible charitable receipts). Need a sponsor receipt, refund review, or prize
-          ledger verification? Contact us via <Link href="/contact" style={{ color: '#1D4F4B', fontWeight: 700 }}>Harbor Desk Support</Link>.
+          ledger verification? Contact us via{' '}
+          <Link href="/contact" style={{ color: '#1D4F4B', fontWeight: 700 }}>
+            Harbor Desk Support
+          </Link>{' '}
+          or email{' '}
+          <a
+            href="mailto:bootleapp.anaonymous@gmail.com"
+            style={{ color: '#1D4F4B', fontWeight: 700 }}
+          >
+            bootleapp.anaonymous@gmail.com
+          </a>
+          .
         </div>
       </div>
     </SubpageShell>

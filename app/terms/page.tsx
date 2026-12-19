@@ -80,6 +80,13 @@ export default function TermsPage() {
               <Link href="/contact?topic=dmca_copyright" style={{ color: '#2B706B', fontWeight: 600 }}>
                 DMCA &amp; Copyright Desk
               </Link>{' '}
+              or email{' '}
+              <a
+                href="mailto:bootleapp.anaonymous@gmail.com"
+                style={{ color: '#2B706B', fontWeight: 600 }}
+              >
+                bootleapp.anaonymous@gmail.com
+              </a>{' '}
               identifying the work and proof of ownership for prompt review and removal.
             </p>
           </div>
@@ -95,7 +102,14 @@ export default function TermsPage() {
               support gifts rather than purchases of goods or tax-deductible charity receipts unless
               explicitly issued by a registered entity. Prize awards are distributed transparently to
               verified Top 3 weekly winners. For payment questions or accidental-charge review,
-              reach out within 7 days via Contact Support.
+              reach out within 7 days via Contact Support or{' '}
+              <a
+                href="mailto:bootleapp.anaonymous@gmail.com"
+                style={{ color: '#2B706B', fontWeight: 600 }}
+              >
+                bootleapp.anaonymous@gmail.com
+              </a>
+              .
             </p>
           </div>
 

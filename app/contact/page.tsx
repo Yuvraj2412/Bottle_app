@@ -243,12 +243,26 @@ function ContactFormContent() {
                 fontSize: '0.8rem',
                 color: '#594738',
                 marginTop: '3px',
-                lineHeight: 1.45,
+                lineHeight: 1.5,
               }}
             >
               Anonymous Ocean Letters &amp; Indie Creative Fest
               <br />
               Replies typically within 48–72 hours
+              <br />
+              <a
+                href="mailto:bootleapp.anaonymous@gmail.com"
+                style={{
+                  display: 'inline-block',
+                  marginTop: '6px',
+                  color: '#0F4D7A',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  wordBreak: 'break-all',
+                }}
+              >
+                bootleapp.anaonymous@gmail.com
+              </a>
             </div>
           </div>
         </div>

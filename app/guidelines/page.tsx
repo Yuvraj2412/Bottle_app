@@ -57,7 +57,14 @@ export default function GuidelinesPage() {
               appeal a moderation action or submit a safety report directly, contact our{' '}
               <Link href="/contact?topic=dmca_copyright" style={{ color: '#2B706B', fontWeight: 600 }}>
                 Moderation &amp; Compliance Desk
-              </Link>
+              </Link>{' '}
+              or email{' '}
+              <a
+                href="mailto:bootleapp.anaonymous@gmail.com"
+                style={{ color: '#2B706B', fontWeight: 600 }}
+              >
+                bootleapp.anaonymous@gmail.com
+              </a>
               .
             </p>
           </div>

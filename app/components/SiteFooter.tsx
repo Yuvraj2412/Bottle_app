@@ -101,7 +101,13 @@ export default function SiteFooter({ compact = false, bar = false }: SiteFooterP
             BOTTLE
           </div>
           <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'rgba(235, 227, 215, 0.72)' }}>
-            Anonymous ocean letters
+            Anonymous ocean letters ·{' '}
+            <a
+              href="mailto:bootleapp.anaonymous@gmail.com"
+              style={{ color: '#9FD9D3', textDecoration: 'none' }}
+            >
+              bootleapp.anaonymous@gmail.com
+            </a>
           </p>
         </div>
 

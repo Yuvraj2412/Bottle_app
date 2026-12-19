@@ -130,7 +130,14 @@ export default function PrivacyPage() {
               via our{' '}
               <Link href="/contact?topic=safety_privacy" style={{ color: '#2B706B', fontWeight: 600 }}>
                 Privacy &amp; Verification Contact Desk
-              </Link>
+              </Link>{' '}
+              or by emailing{' '}
+              <a
+                href="mailto:bootleapp.anaonymous@gmail.com"
+                style={{ color: '#2B706B', fontWeight: 600 }}
+              >
+                bootleapp.anaonymous@gmail.com
+              </a>
               .
             </p>
           </div>
