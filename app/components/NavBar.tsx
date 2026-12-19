@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import BottleLogo from './BottleLogo'
 
 type NavBarProps = {
   userEmail?: string | null
@@ -13,67 +14,63 @@ export default function NavBar({ userEmail, onLogout, isModerator }: NavBarProps
   const pathname = usePathname()
 
   const navLinks = [
-    { href: '/', label: '🌊 Sea' },
-    { href: '/my-bottles', label: '🍾 My Bottles' },
-    { href: '/dms', label: '💬 Messages' },
-    ...(isModerator ? [{ href: '/moderation', label: '🛡️ Mod' }] : []),
+    { href: '/', label: 'Open Sea' },
+    { href: '/radio', label: 'Radio & Fest' },
+    { href: '/about', label: 'About' },
+    { href: '/my-bottles', label: 'My Bottles' },
+    { href: '/dms', label: 'Messages' },
+    { href: '/donate', label: 'Donate' },
+    { href: '/contact', label: 'Support' },
+    ...(isModerator ? [{ href: '/moderation', label: 'Moderation' }] : []),
   ]
 
   return (
-    <nav style={{
-      position: 'sticky',
-      top: 0,
-      zIndex: 50,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '12px 24px',
-      background: '#A67B52',
-      borderBottom: '3px solid #7A5A3A',
-      boxShadow: '0 3px 0 #7A5A3A, 0 6px 15px rgba(58, 42, 26, 0.15)',
-      marginBottom: '0',
-    }}>
-      {/* Logo */}
-      <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-        <span style={{
-          fontSize: '1.15rem',
-          fontWeight: 700,
-          color: '#FDF8F0',
-          fontFamily: '"Fredoka", sans-serif',
-          textShadow: '1px 2px 0px rgba(58, 42, 26, 0.3)',
-        }}>
-          🍾 Bottle
-        </span>
-      </Link>
-
-      {/* Navigation links */}
-      <div style={{
+    <nav
+      style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 50,
         display: 'flex',
         alignItems: 'center',
-        gap: '8px',
-        overflowX: 'auto',
-        scrollbarWidth: 'none',
-      }}>
+        justifyContent: 'space-between',
+        gap: '12px',
+        padding: '10px 24px',
+        background: 'rgba(251, 248, 243, 0.94)',
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid rgba(181, 156, 126, 0.45)',
+        boxShadow: '0 4px 18px rgba(10, 18, 26, 0.14)',
+      }}
+    >
+      <Link href="/" style={{ textDecoration: 'none', flexShrink: 0 }}>
+        <BottleLogo variant="dark" size="sm" showTagline />
+      </Link>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          overflowX: 'auto',
+          scrollbarWidth: 'none',
+        }}
+      >
         {navLinks.map((link) => {
           const isActive = pathname === link.href
           return (
             <Link
               key={link.href}
               href={link.href}
-              className="paper-button"
               style={{
                 textDecoration: 'none',
-                padding: '7px 14px',
-                fontSize: '0.78rem',
+                padding: '7px 13px',
+                borderRadius: '8px',
+                fontSize: '0.8rem',
+                fontWeight: isActive ? 700 : 600,
                 whiteSpace: 'nowrap',
-                ...(isActive ? {
-                  background: '#3A8F85',
-                  color: '#FDF8F0',
-                  borderColor: '#2C6E68',
-                  boxShadow: '0 2px 0 #2C6E68',
-                } : {
-                  background: 'rgba(253, 248, 240, 0.9)',
-                }),
+                color: isActive ? '#FBF8F3' : '#4E3E30',
+                background: isActive ? '#1D4F4B' : 'transparent',
+                border: isActive ? '1px solid #102B2E' : '1px solid transparent',
+                transition: 'all 0.18s ease',
               }}
             >
               {link.label}
@@ -83,41 +80,46 @@ export default function NavBar({ userEmail, onLogout, isModerator }: NavBarProps
 
         {userEmail && (
           <>
-            <div style={{
-              width: '2px',
-              height: '24px',
-              background: 'rgba(253, 248, 240, 0.3)',
-              margin: '0 6px',
-              flexShrink: 0,
-              borderRadius: '1px',
-            }} />
-            <span style={{
-              fontSize: '0.72rem',
-              color: 'rgba(253, 248, 240, 0.7)',
-              maxWidth: '120px',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              fontFamily: '"Nunito", sans-serif',
-              fontWeight: 600,
-            }}>
+            <div
+              style={{
+                width: '1px',
+                height: '20px',
+                background: 'rgba(181, 156, 126, 0.5)',
+                margin: '0 6px',
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontSize: '0.74rem',
+                color: '#7D6A59',
+                maxWidth: '136px',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                fontWeight: 600,
+              }}
+            >
               {userEmail}
             </span>
             {onLogout && (
               <button
+                type="button"
                 onClick={onLogout}
-                className="paper-button"
                 style={{
                   padding: '6px 12px',
-                  fontSize: '0.75rem',
-                  background: '#C4654A',
-                  color: '#FDF8F0',
-                  borderColor: '#A04838',
-                  boxShadow: '0 2px 0 #A04838',
+                  borderRadius: '8px',
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  background: 'transparent',
+                  color: '#B55440',
+                  border: '1px solid rgba(181, 84, 64, 0.35)',
+                  cursor: 'pointer',
+                  flexShrink: 0,
                 }}
               >
-                Logout
+                Sign out
               </button>
             )}
           </>

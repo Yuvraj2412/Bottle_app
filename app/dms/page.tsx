@@ -1,9 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
-import { supabase } from '../../lib/supabaseClient'
+import { supabase, getSupabaseErrorMessage } from '../../lib/supabaseClient'
 import NavBar from '../components/NavBar'
+import SiteFooter from '../components/SiteFooter'
+import HarborBackdrop from '../components/HarborBackdrop'
+import CustomWatermark from '../components/CustomWatermark'
 
 type DmMessage = {
   id: string
@@ -15,46 +19,47 @@ type DmMessage = {
   bottles?: { tag: string; region_type: string; region_value: string }
 }
 
-async function getErrorMessage(error: unknown, fallback: string): Promise<string> {
-  try {
-    const err = error as { context?: Response }
-    if (err?.context && typeof err.context.json === 'function') {
-      const body = await err.context.json()
-      if (body?.error) return body.error
-    }
-  } catch {
-    // fall through to fallback
-  }
-  return fallback
-}
-
 export default function InboxPage() {
   const [user, setUser] = useState<User | null>(null)
   const [box, setBox] = useState<'received' | 'sent'>('received')
   const [messages, setMessages] = useState<DmMessage[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [isModerator, setIsModerator] = useState(false)
+  const [modCheck, setModCheck] = useState<{ userId: string; isMod: boolean } | null>(null)
+  const isModerator = !!user && modCheck?.userId === user.id && modCheck.isMod
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null)
     })
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => listener.subscription.unsubscribe()
   }, [])
 
   async function handleLogout() {
     await supabase.auth.signOut()
     setUser(null)
+    setModCheck(null)
   }
 
   useEffect(() => {
     if (!user) return
+    let active = true
     supabase
       .from('profiles')
       .select('is_moderator')
       .eq('id', user.id)
       .single()
-      .then(({ data }) => setIsModerator(!!data?.is_moderator))
+      .then(({ data }) => {
+        if (active) setModCheck({ userId: user.id, isMod: !!data?.is_moderator })
+      })
+    return () => {
+      active = false
+    }
   }, [user])
 
   const fetchMessages = useCallback(async (which: 'received' | 'sent') => {
@@ -66,13 +71,13 @@ export default function InboxPage() {
     })
 
     if (error) {
-      setError(await getErrorMessage(error, 'Could not load messages.'))
+      setError(await getSupabaseErrorMessage(error, 'Could not load messages.'))
       setMessages([])
     } else if (data?.error) {
       setError(data.error)
       setMessages([])
     } else {
-      setMessages(data.messages || [])
+      setMessages(data?.messages || [])
     }
 
     setLoading(false)
@@ -90,103 +95,112 @@ export default function InboxPage() {
 
   if (!user) {
     return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100dvh',
-        padding: '24px',
-        textAlign: 'center',
-        background: 'linear-gradient(180deg, #E8F1F8 0%, #F9F0E3 100%)',
-      }}>
-        <div className="paper-card animate-fade-up" style={{ padding: '40px' }}>
-          <p style={{ margin: '0 0 16px', color: '#6B5440', fontFamily: '"Fredoka", sans-serif', fontWeight: 600 }}>
+      <div className="harbor-page" style={{ alignItems: 'center', justifyContent: 'center', padding: '24px', textAlign: 'center' }}>
+        <HarborBackdrop />
+        <div className="paper-card animate-fade-up" style={{ position: 'relative', zIndex: 1, padding: '40px' }}>
+          <p style={{ margin: '0 0 16px', color: '#594738', fontFamily: 'var(--font-heading), Georgia, serif', fontWeight: 600 }}>
             You need to be logged in to see your messages.
           </p>
-          <a href="/login" className="btn btn-primary" style={{ textDecoration: 'none' }}>
+          <Link href="/login" className="btn btn-primary" style={{ textDecoration: 'none' }}>
             Log in →
-          </a>
+          </Link>
         </div>
       </div>
     )
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh', background: '#F9F0E3' }}>
-      <NavBar userEmail={user.email} onLogout={handleLogout} isModerator={isModerator} />
+    <div className="harbor-page">
+      <HarborBackdrop />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <NavBar userEmail={user.email} onLogout={handleLogout} isModerator={isModerator} />
 
-      <main style={{
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        padding: '40px 20px 60px',
-        gap: '24px',
-      }}>
-        {/* Header */}
-        <div className="animate-fade-up" style={{ textAlign: 'center' }}>
-          <h1 style={{
-            fontSize: '1.8rem',
-            margin: '0 0 8px',
-            color: '#3E7545',
-            fontFamily: '"Fredoka", sans-serif',
-            fontWeight: 700,
-          }}>
-            💬 Messages
-          </h1>
-          <p style={{
-            margin: 0,
-            color: '#6B5440',
-            fontSize: '0.9rem',
-            fontFamily: '"Nunito", sans-serif',
-            fontWeight: 600,
-          }}>
-            Replies to and from the bottles you&apos;ve found
-          </p>
-        </div>
-
-        {/* Tabs */}
-        <div className="animate-fade-up" style={{
+        <main style={{
+          flex: 1,
           display: 'flex',
-          gap: '8px',
-          width: '100%',
-          maxWidth: '560px',
-          animationDelay: '0.05s',
+          flexDirection: 'column',
+          alignItems: 'center',
+          padding: '36px 20px 56px',
+          gap: '24px',
         }}>
-          <button
-            onClick={() => setBox('received')}
-            className="paper-button"
-            style={{
-              flex: 1,
-              justifyContent: 'center',
-              ...(box === 'received' ? {
-                background: '#3A8F85',
-                color: '#FDF8F0',
-                borderColor: '#2C6E68',
-                boxShadow: '0 2px 0 #2C6E68',
-              } : {}),
-            }}
-          >
-            📥 Received
-          </button>
-          <button
-            onClick={() => setBox('sent')}
-            className="paper-button"
-            style={{
-              flex: 1,
-              justifyContent: 'center',
-              ...(box === 'sent' ? {
-                background: '#3A8F85',
-                color: '#FDF8F0',
-                borderColor: '#2C6E68',
-                boxShadow: '0 2px 0 #2C6E68',
-              } : {}),
-            }}
-          >
-            📤 Sent
-          </button>
-        </div>
+          {/* Header + Dispatch Ledger Strip */}
+          <div className="animate-fade-up" style={{ textAlign: 'center', width: '100%', maxWidth: '560px' }}>
+            <h1 className="harbor-title" style={{
+              fontSize: '2.15rem',
+              margin: '0 0 6px',
+              fontFamily: 'var(--font-heading), Georgia, serif',
+              fontWeight: 700,
+            }}>
+              Harbor Post · Messages
+            </h1>
+            <p className="harbor-subtitle" style={{
+              margin: '0 0 14px',
+              fontSize: '0.92rem',
+              fontWeight: 500,
+            }}>
+              Anonymous replies washing ashore across the tide
+            </p>
+            {!loading && !error && (
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '6px 14px',
+                  borderRadius: '999px',
+                  background: 'rgba(11, 22, 34, 0.72)',
+                  border: '1px solid rgba(246, 239, 228, 0.16)',
+                  fontSize: '0.76rem',
+                  color: '#9FD9D3',
+                  fontWeight: 600,
+                }}
+              >
+                <span>{box === 'received' ? '📥 Incoming Bottle Replies' : '📤 Sent Ocean Replies'}</span>
+                <span style={{ opacity: 0.45 }}>•</span>
+                <span>{messages.length} {messages.length === 1 ? 'letter' : 'letters'}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Tabs */}
+          <div className="animate-fade-up" style={{
+            display: 'flex',
+            gap: '8px',
+            width: '100%',
+            maxWidth: '560px',
+            animationDelay: '0.05s',
+          }}>
+            <button
+              onClick={() => setBox('received')}
+              className="paper-button"
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                ...(box === 'received' ? {
+                  background: '#1D4F4B',
+                  color: '#FBF8F3',
+                  borderColor: '#102B2E',
+                } : {}),
+              }}
+            >
+              📥 Received
+            </button>
+            <button
+              onClick={() => setBox('sent')}
+              className="paper-button"
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                ...(box === 'sent' ? {
+                  background: '#1D4F4B',
+                  color: '#FBF8F3',
+                  borderColor: '#102B2E',
+                } : {}),
+              }}
+            >
+              📤 Sent
+            </button>
+          </div>
 
         {/* Loading */}
         {loading && (
@@ -195,7 +209,7 @@ export default function InboxPage() {
             alignItems: 'center',
             gap: '10px',
             color: '#6B5440',
-            fontFamily: '"Fredoka", sans-serif',
+            fontFamily: 'var(--font-heading), Georgia, serif',
             fontWeight: 600,
             fontSize: '0.9rem',
           }}>
@@ -222,26 +236,31 @@ export default function InboxPage() {
 
         {/* Empty state */}
         {!loading && !error && messages.length === 0 && (
-          <div className="paper-card animate-fade-up" style={{
-            padding: '40px',
+          <div className="parchment-sheet animate-fade-up" style={{
+            position: 'relative',
+            padding: '40px 28px',
             maxWidth: '560px',
             width: '100%',
             textAlign: 'center',
           }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '20px' }}>
+            <CustomWatermark placement="sheet" />
+            <div style={{ fontSize: '2.4rem', marginBottom: '14px' }}>
               {box === 'received' ? '📭' : '✉️'}
             </div>
             <p style={{
-              margin: 0,
-              color: '#6B5440',
-              fontSize: '0.9rem',
-              fontFamily: '"Nunito", sans-serif',
+              margin: '0 0 18px',
+              color: '#594738',
+              fontSize: '0.92rem',
+              fontFamily: 'var(--font-body), sans-serif',
               fontWeight: 600,
             }}>
               {box === 'received'
-                ? 'No replies yet. Throw more bottles with DMs enabled!'
-                : "You haven't sent any replies yet."}
+                ? 'No replies yet. Cast more bottles with anonymous DM replies enabled!'
+                : "You haven't answered a drifting bottle yet."}
             </p>
+            <Link href="/" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
+              Return to the Ocean →
+            </Link>
           </div>
         )}
 
@@ -256,27 +275,41 @@ export default function InboxPage() {
           {messages.map((m) => (
             <div
               key={m.id}
-              className="paper-card"
-              style={{ padding: '24px' }}
+              className="parchment-sheet"
+              style={{ padding: '24px', position: 'relative' }}
             >
+              <CustomWatermark placement="sheet" />
               {/* Header row */}
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: '14px',
+                marginBottom: '12px',
+                gap: '8px',
+                flexWrap: 'wrap',
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span className="tag-badge">
-                    {m.bottles?.tag ?? 'unknown'}
+                    {m.bottles?.tag ?? 'dispatch'}
                   </span>
-                  {m.bottles?.region_type !== 'global' && (
-                    <span style={{ color: '#8B7560', fontSize: '0.78rem', fontWeight: 500 }}>
+                  <span style={{
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    color: '#2B706B',
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    background: 'rgba(43, 112, 107, 0.09)',
+                    border: '1px solid rgba(43, 112, 107, 0.2)',
+                  }}>
+                    {box === 'received' ? '✉️ Reply to your bottle' : '🧭 Your note cast back'}
+                  </span>
+                  {m.bottles?.region_type && m.bottles?.region_type !== 'global' && (
+                    <span style={{ color: '#7D6A59', fontSize: '0.76rem', fontWeight: 600 }}>
                       {m.bottles?.region_value}
                     </span>
                   )}
                 </div>
-                <span style={{ color: '#8B7560', fontSize: '0.78rem', fontWeight: 500 }}>
+                <span style={{ color: '#7D6A59', fontSize: '0.76rem', fontWeight: 600 }}>
                   {new Date(m.created_at).toLocaleDateString(undefined, {
                     month: 'short',
                     day: 'numeric',
@@ -284,21 +317,25 @@ export default function InboxPage() {
                 </span>
               </div>
 
+              <div style={{ height: '1px', background: 'linear-gradient(90deg, rgba(181,148,106,0.45), transparent)', marginBottom: '12px' }} />
+
               {/* Message body */}
               <p style={{
                 margin: 0,
-                fontSize: '0.95rem',
+                fontSize: '0.98rem',
                 lineHeight: '1.8',
                 whiteSpace: 'pre-wrap',
-                color: '#3A2A1A',
+                color: '#251B14',
                 fontWeight: 500,
               }}>
                 {m.body}
               </p>
             </div>
           ))}
-        </div>
-      </main>
+          </div>
+        </main>
+        <SiteFooter />
+      </div>
     </div>
   )
 }

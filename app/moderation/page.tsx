@@ -3,8 +3,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { User } from '@supabase/supabase-js'
 import Link from 'next/link'
-import { supabase } from '../../lib/supabaseClient'
+import { supabase, getSupabaseErrorMessage } from '../../lib/supabaseClient'
 import NavBar from '../components/NavBar'
+import SiteFooter from '../components/SiteFooter'
+import HarborBackdrop from '../components/HarborBackdrop'
 
 type Report = {
   id: string
@@ -23,22 +25,10 @@ type Report = {
   } | null
 }
 
-async function getErrorMessage(error: unknown, fallback: string): Promise<string> {
-  try {
-    const err = error as { context?: Response }
-    if (err?.context && typeof err.context.json === 'function') {
-      const body = await err.context.json()
-      if (body?.error) return body.error
-    }
-  } catch {
-    // fall through to fallback
-  }
-  return fallback
-}
-
 export default function ModerationPage() {
   const [user, setUser] = useState<User | null>(null)
-  const [isModerator, setIsModerator] = useState<boolean | null>(null)
+  const [modCheck, setModCheck] = useState<{ userId: string; isMod: boolean } | null>(null)
+  const isModerator = !user ? false : modCheck?.userId === user.id ? modCheck.isMod : null
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -48,21 +38,34 @@ export default function ModerationPage() {
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null)
     })
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => listener.subscription.unsubscribe()
   }, [])
 
   useEffect(() => {
     if (!user) return
+    let active = true
     supabase
       .from('profiles')
       .select('is_moderator')
       .eq('id', user.id)
       .single()
-      .then(({ data }) => setIsModerator(!!data?.is_moderator))
+      .then(({ data }) => {
+        if (active) setModCheck({ userId: user.id, isMod: !!data?.is_moderator })
+      })
+    return () => {
+      active = false
+    }
   }, [user])
 
   async function handleLogout() {
     await supabase.auth.signOut()
     setUser(null)
+    setModCheck(null)
   }
 
   const fetchReports = useCallback(async () => {
@@ -74,20 +77,20 @@ export default function ModerationPage() {
     })
 
     if (error) {
-      setError(await getErrorMessage(error, 'Could not load reports.'))
+      setError(await getSupabaseErrorMessage(error, 'Could not load reports.'))
       setReports([])
     } else if (data?.error) {
       setError(data.error)
       setReports([])
     } else {
-      setReports(data.reports || [])
+      setReports(data?.reports || [])
     }
 
     setLoading(false)
   }, [])
 
   useEffect(() => {
-    if (isModerator) {
+    if (isModerator === true) {
       Promise.resolve().then(() => fetchReports())
     }
   }, [isModerator, fetchReports])
@@ -100,7 +103,7 @@ export default function ModerationPage() {
     })
 
     if (error) {
-      const msg = await getErrorMessage(error, 'Could not resolve.')
+      const msg = await getSupabaseErrorMessage(error, 'Could not resolve.')
       setActionStatus((prev) => ({ ...prev, [reportId]: msg }))
     } else if (data?.error) {
       setActionStatus((prev) => ({ ...prev, [reportId]: data.error }))
@@ -118,7 +121,7 @@ export default function ModerationPage() {
     })
 
     if (error) {
-      const msg = await getErrorMessage(error, 'Could not resolve.')
+      const msg = await getSupabaseErrorMessage(error, 'Could not resolve.')
       setActionStatus((prev) => ({ ...prev, [reportId]: msg }))
     } else if (data?.error) {
       setActionStatus((prev) => ({ ...prev, [reportId]: data.error }))
@@ -141,7 +144,7 @@ export default function ModerationPage() {
         background: 'linear-gradient(180deg, #E8F1F8 0%, #F9F0E3 100%)',
       }}>
         <div className="paper-card animate-fade-up" style={{ padding: '40px' }}>
-          <p style={{ margin: '0 0 16px', color: '#6B5440', fontFamily: '"Fredoka", sans-serif', fontWeight: 600 }}>
+          <p style={{ margin: '0 0 16px', color: '#6B5440', fontFamily: 'var(--font-heading), Georgia, serif', fontWeight: 600 }}>
             You need to be logged in.
           </p>
           <Link href="/login" className="btn btn-primary" style={{ textDecoration: 'none' }}>
@@ -169,7 +172,7 @@ export default function ModerationPage() {
           alignItems: 'center',
           gap: '10px',
           color: '#6B5440',
-          fontFamily: '"Fredoka", sans-serif',
+          fontFamily: 'var(--font-heading), Georgia, serif',
           fontWeight: 600,
           fontSize: '0.9rem',
         }}>
@@ -199,7 +202,7 @@ export default function ModerationPage() {
             margin: '0 0 24px',
             color: '#6B5440',
             fontSize: '0.9rem',
-            fontFamily: '"Nunito", sans-serif',
+            fontFamily: 'var(--font-body), sans-serif',
             fontWeight: 600,
           }}>
             This page is for moderators only.
@@ -214,40 +217,39 @@ export default function ModerationPage() {
 
   // ── Mod dashboard ──
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh', background: '#F9F0E3' }}>
-      <NavBar userEmail={user.email} onLogout={handleLogout} isModerator />
+    <div className="harbor-page">
+      <HarborBackdrop />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <NavBar userEmail={user.email} onLogout={handleLogout} isModerator />
 
-      <main style={{
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        padding: '40px 20px 60px',
-        gap: '24px',
-      }}>
-        {/* Header */}
-        <div className="animate-fade-up" style={{ textAlign: 'center' }}>
-          <h1 style={{
-            fontSize: '1.8rem',
-            margin: '0 0 8px',
-            color: '#3E7545',
-            fontFamily: '"Fredoka", sans-serif',
-            fontWeight: 700,
-          }}>
-            🛡️ Moderation Queue
-          </h1>
-          <p style={{
-            margin: 0,
-            color: '#6B5440',
-            fontSize: '0.9rem',
-            fontFamily: '"Nunito", sans-serif',
-            fontWeight: 600,
-          }}>
-            {reports.length > 0
-              ? `${reports.length} pending report${reports.length === 1 ? '' : 's'}`
-              : 'Review reported bottles'}
-          </p>
-        </div>
+        <main style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          padding: '36px 20px 56px',
+          gap: '24px',
+        }}>
+          {/* Header */}
+          <div className="animate-fade-up" style={{ textAlign: 'center' }}>
+            <h1 className="harbor-title" style={{
+              fontSize: '2.1rem',
+              margin: '0 0 6px',
+              fontFamily: 'var(--font-heading), Georgia, serif',
+              fontWeight: 700,
+            }}>
+              Moderation Queue
+            </h1>
+            <p className="harbor-subtitle" style={{
+              margin: 0,
+              fontSize: '0.92rem',
+              fontWeight: 500,
+            }}>
+              {reports.length > 0
+                ? `${reports.length} pending report${reports.length === 1 ? '' : 's'}`
+                : 'Review reported bottles'}
+            </p>
+          </div>
 
         {/* Loading */}
         {loading && (
@@ -256,7 +258,7 @@ export default function ModerationPage() {
             alignItems: 'center',
             gap: '10px',
             color: '#6B5440',
-            fontFamily: '"Fredoka", sans-serif',
+            fontFamily: 'var(--font-heading), Georgia, serif',
             fontWeight: 600,
             fontSize: '0.9rem',
           }}>
@@ -294,7 +296,7 @@ export default function ModerationPage() {
               margin: 0,
               color: '#3E7545',
               fontSize: '1rem',
-              fontFamily: '"Fredoka", sans-serif',
+              fontFamily: 'var(--font-heading), Georgia, serif',
               fontWeight: 600,
             }}>
               No pending reports. All clear!
@@ -334,7 +336,7 @@ export default function ModerationPage() {
                     alignItems: 'center',
                     padding: '3px 10px',
                     fontSize: '0.7rem',
-                    fontFamily: '"Fredoka", sans-serif',
+                    fontFamily: 'var(--font-heading), Georgia, serif',
                     fontWeight: 600,
                     background: 'rgba(196, 101, 74, 0.1)',
                     border: '2px solid rgba(196, 101, 74, 0.3)',
@@ -349,7 +351,7 @@ export default function ModerationPage() {
                     alignItems: 'center',
                     padding: '3px 10px',
                     fontSize: '0.7rem',
-                    fontFamily: '"Fredoka", sans-serif',
+                    fontFamily: 'var(--font-heading), Georgia, serif',
                     fontWeight: 600,
                     background: 'rgba(212, 149, 106, 0.15)',
                     border: '2px solid rgba(212, 149, 106, 0.3)',
@@ -404,7 +406,7 @@ export default function ModerationPage() {
                       alignItems: 'center',
                       padding: '2px 8px',
                       fontSize: '0.68rem',
-                      fontFamily: '"Fredoka", sans-serif',
+                      fontFamily: 'var(--font-heading), Georgia, serif',
                       fontWeight: 600,
                       background: r.bottle_preview.status === 'active'
                         ? 'rgba(62, 117, 69, 0.1)'
@@ -487,8 +489,10 @@ export default function ModerationPage() {
               )}
             </div>
           ))}
-        </div>
-      </main>
+          </div>
+        </main>
+        <SiteFooter />
+      </div>
     </div>
   )
 }

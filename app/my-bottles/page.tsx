@@ -1,9 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
-import { supabase } from '../../lib/supabaseClient'
+import { supabase, getSupabaseErrorMessage } from '../../lib/supabaseClient'
 import NavBar from '../components/NavBar'
+import SiteFooter from '../components/SiteFooter'
+import HarborBackdrop from '../components/HarborBackdrop'
+import CustomWatermark from '../components/CustomWatermark'
 
 type MyBottle = {
   id: string
@@ -15,19 +19,6 @@ type MyBottle = {
   status: string
   created_at: string
   reactions: Record<string, number>
-}
-
-async function getErrorMessage(error: unknown, fallback: string): Promise<string> {
-  try {
-    const err = error as { context?: Response }
-    if (err?.context && typeof err.context.json === 'function') {
-      const body = await err.context.json()
-      if (body?.error) return body.error
-    }
-  } catch {
-    // fall through to fallback
-  }
-  return fallback
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -56,7 +47,7 @@ function StatusBadge({ status }: { status: string }) {
       alignItems: 'center',
       padding: '3px 10px',
       fontSize: '0.7rem',
-      fontFamily: '"Fredoka", sans-serif',
+      fontFamily: 'var(--font-heading), Georgia, serif',
       fontWeight: 600,
       textTransform: 'capitalize',
       background: s.bg,
@@ -74,27 +65,41 @@ export default function MyBottlesPage() {
   const [bottles, setBottles] = useState<MyBottle[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [isModerator, setIsModerator] = useState(false)
+  const [modCheck, setModCheck] = useState<{ userId: string; isMod: boolean } | null>(null)
+  const isModerator = !!user && modCheck?.userId === user.id && modCheck.isMod
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null)
     })
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => listener.subscription.unsubscribe()
   }, [])
 
   async function handleLogout() {
     await supabase.auth.signOut()
     setUser(null)
+    setModCheck(null)
   }
 
   useEffect(() => {
     if (!user) return
+    let active = true
     supabase
       .from('profiles')
       .select('is_moderator')
       .eq('id', user.id)
       .single()
-      .then(({ data }) => setIsModerator(!!data?.is_moderator))
+      .then(({ data }) => {
+        if (active) setModCheck({ userId: user.id, isMod: !!data?.is_moderator })
+      })
+    return () => {
+      active = false
+    }
   }, [user])
 
   const fetchMyBottles = useCallback(async () => {
@@ -106,13 +111,13 @@ export default function MyBottlesPage() {
     })
 
     if (error) {
-      setError(await getErrorMessage(error, 'Could not load your bottles.'))
+      setError(await getSupabaseErrorMessage(error, 'Could not load your bottles.'))
       setBottles([])
     } else if (data?.error) {
       setError(data.error)
       setBottles([])
     } else {
-      setBottles(data.bottles || [])
+      setBottles(data?.bottles || [])
     }
 
     setLoading(false)
@@ -130,61 +135,105 @@ export default function MyBottlesPage() {
 
   if (!user) {
     return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100dvh',
-        padding: '24px',
-        textAlign: 'center',
-        background: 'linear-gradient(180deg, #E8F1F8 0%, #F9F0E3 100%)',
-      }}>
-        <div className="paper-card animate-fade-up" style={{ padding: '40px' }}>
-          <p style={{ margin: '0 0 16px', color: '#6B5440', fontFamily: '"Fredoka", sans-serif', fontWeight: 600 }}>
+      <div className="harbor-page" style={{ alignItems: 'center', justifyContent: 'center', padding: '24px', textAlign: 'center' }}>
+        <HarborBackdrop />
+        <div className="paper-card animate-fade-up" style={{ position: 'relative', zIndex: 1, padding: '40px' }}>
+          <p style={{ margin: '0 0 16px', color: '#594738', fontFamily: 'var(--font-heading), Georgia, serif', fontWeight: 600 }}>
             You need to be logged in to see your bottles.
           </p>
-          <a href="/login" className="btn btn-primary" style={{ textDecoration: 'none' }}>
+          <Link href="/login" className="btn btn-primary" style={{ textDecoration: 'none' }}>
             Log in →
-          </a>
+          </Link>
         </div>
       </div>
     )
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh', background: '#F9F0E3' }}>
-      <NavBar userEmail={user.email} onLogout={handleLogout} isModerator={isModerator} />
+    <div className="harbor-page">
+      <HarborBackdrop />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <NavBar userEmail={user.email} onLogout={handleLogout} isModerator={isModerator} />
 
-      <main style={{
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        padding: '40px 20px 60px',
-        gap: '24px',
-      }}>
-        {/* Header */}
-        <div className="animate-fade-up" style={{ textAlign: 'center' }}>
-          <h1 style={{
-            fontSize: '1.8rem',
-            margin: '0 0 8px',
-            color: '#3E7545',
-            fontFamily: '"Fredoka", sans-serif',
-            fontWeight: 700,
-          }}>
-            🍾 Your Bottles
-          </h1>
-          <p style={{
-            margin: 0,
-            color: '#6B5440',
-            fontSize: '0.9rem',
-            fontFamily: '"Nunito", sans-serif',
-            fontWeight: 600,
-          }}>
-            Everything you&apos;ve thrown into the sea
-          </p>
-        </div>
+        <main style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          padding: '36px 20px 56px',
+          gap: '24px',
+        }}>
+          {/* Header + Voyager Archive Metrics */}
+          <div className="animate-fade-up" style={{ textAlign: 'center', width: '100%', maxWidth: '580px' }}>
+            <h1 className="harbor-title" style={{
+              fontSize: '2.15rem',
+              margin: '0 0 6px',
+              fontFamily: 'var(--font-heading), Georgia, serif',
+              fontWeight: 700,
+            }}>
+              Your Bottles
+            </h1>
+            <p className="harbor-subtitle" style={{
+              margin: '0 0 18px',
+              fontSize: '0.92rem',
+              fontWeight: 500,
+            }}>
+              Letters you have sealed and cast into open waters
+            </p>
+
+            {bottles.length > 0 && (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+                  gap: '10px',
+                }}
+              >
+                {[
+                  { label: 'Bottles Cast', val: bottles.length },
+                  {
+                    label: 'Active Adrift',
+                    val: bottles.filter((b) => b.status === 'active').length,
+                  },
+                  {
+                    label: 'Reactions',
+                    val: bottles.reduce(
+                      (sum, b) =>
+                        sum +
+                        Object.values(b.reactions ?? {}).reduce(
+                          (a, n) => a + (typeof n === 'number' ? n : 0),
+                          0
+                        ),
+                      0
+                    ),
+                  },
+                  {
+                    label: 'DMs Open',
+                    val: bottles.filter((b) => b.dm_enabled).length,
+                  },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      background: 'rgba(11, 22, 34, 0.72)',
+                      backdropFilter: 'blur(10px)',
+                      border: '1px solid rgba(246, 239, 228, 0.16)',
+                      color: '#FBF8F3',
+                    }}
+                  >
+                    <div style={{ fontFamily: 'var(--font-heading), Georgia, serif', fontSize: '1.35rem', fontWeight: 700, color: '#9FD9D3' }}>
+                      {stat.val}
+                    </div>
+                    <div style={{ fontSize: '0.7rem', color: 'rgba(235, 227, 215, 0.75)', letterSpacing: '0.04em' }}>
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
         {/* Loading */}
         {loading && (
@@ -193,7 +242,7 @@ export default function MyBottlesPage() {
             alignItems: 'center',
             gap: '10px',
             color: '#6B5440',
-            fontFamily: '"Fredoka", sans-serif',
+            fontFamily: 'var(--font-heading), Georgia, serif',
             fontWeight: 600,
             fontSize: '0.9rem',
           }}>
@@ -231,14 +280,14 @@ export default function MyBottlesPage() {
               margin: '0 0 24px',
               color: '#6B5440',
               fontSize: '0.9rem',
-              fontFamily: '"Nunito", sans-serif',
+              fontFamily: 'var(--font-body), sans-serif',
               fontWeight: 600,
             }}>
               You haven&apos;t thrown any bottles yet.
             </p>
-            <a href="/" className="btn btn-primary" style={{ textDecoration: 'none' }}>
+            <Link href="/" className="btn btn-primary" style={{ textDecoration: 'none' }}>
               Go to the sea →
-            </a>
+            </Link>
           </div>
         )}
 
@@ -251,13 +300,26 @@ export default function MyBottlesPage() {
           maxWidth: '560px',
         }}>
           {bottles.map((b) => {
-            const totalReactions = (b.reactions.happy ?? 0) + (b.reactions.sad ?? 0) + (b.reactions.amazed ?? 0)
+            const reactionMeta: Array<{ key: string; emoji: string }> = [
+              { key: 'happy', emoji: '🙂' },
+              { key: 'sad', emoji: '😢' },
+              { key: 'amazed', emoji: '😲' },
+              { key: 'love', emoji: '❤️' },
+              { key: 'laugh', emoji: '😂' },
+              { key: 'hug', emoji: '🫂' },
+              { key: 'grateful', emoji: '🙏' },
+            ]
+            const totalReactions = Object.values(b.reactions ?? {}).reduce(
+              (acc, val) => acc + (typeof val === 'number' ? val : 0),
+              0
+            )
             return (
               <div
                 key={b.id}
-                className="paper-card"
-                style={{ padding: '24px' }}
+                className="parchment-sheet"
+                style={{ padding: '24px', position: 'relative' }}
               >
+                <CustomWatermark placement="sheet" />
                 {/* Header row */}
                 <div style={{
                   display: 'flex',
@@ -302,14 +364,21 @@ export default function MyBottlesPage() {
                 }}>
                   <div style={{
                     display: 'flex',
-                    gap: '14px',
-                    fontSize: '0.85rem',
-                    color: totalReactions > 0 ? '#3A2A1A' : '#8B7560',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                    fontSize: '0.88rem',
+                    color: totalReactions > 0 ? '#251B14' : '#8B7560',
                     fontWeight: 600,
                   }}>
-                    <span title="Happy">🙂 {b.reactions.happy ?? 0}</span>
-                    <span title="Sad">😢 {b.reactions.sad ?? 0}</span>
-                    <span title="Amazed">😲 {b.reactions.amazed ?? 0}</span>
+                    {reactionMeta.map((rm) => {
+                      const count = (b.reactions as Record<string, number | undefined>)[rm.key] ?? 0
+                      if (count === 0 && !['happy', 'sad', 'amazed'].includes(rm.key)) return null
+                      return (
+                        <span key={rm.key}>
+                          {rm.emoji} {count}
+                        </span>
+                      )
+                    })}
                   </div>
                   {b.dm_enabled && (
                     <span style={{
@@ -319,7 +388,7 @@ export default function MyBottlesPage() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',
-                      fontFamily: '"Fredoka", sans-serif',
+                      fontFamily: 'var(--font-heading), Georgia, serif',
                     }}>
                       ✉️ DMs open
                     </span>
@@ -328,8 +397,10 @@ export default function MyBottlesPage() {
               </div>
             )
           })}
-        </div>
-      </main>
+          </div>
+        </main>
+        <SiteFooter />
+      </div>
     </div>
   )
 }
